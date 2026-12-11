@@ -18,7 +18,9 @@ COPY . $APP
 
 EXPOSE 8000
 
-RUN chmod +x /app/entrypoint.sh
+# OpenShift runs containers with a random user in the root group,
+# so the app folder (and the SQLite database) must be group writable
+RUN chmod +x /app/entrypoint.sh && chgrp -R 0 /app && chmod -R g=u /app
 
 ENTRYPOINT ["/bin/bash","/app/entrypoint.sh"]
 
